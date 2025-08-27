@@ -1,31 +1,23 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
-function ProdutoEdit({ produto, onProdutoAtualizado }) {
-  const [nome, setNome] = useState("");
-  const [preco, setPreco] = useState("");
-  const [descricao, setDescricao] = useState("");
-
-  useEffect(() => {
-    if (produto) {
-      setNome(produto.nome);
-      setPreco(produto.preco);
-      setDescricao(produto.descricao);
-    }
-  }, [produto]);
+function ProdutoEdit({ produto, onProdutoAtualizado, onCancelar }) {
+  const [nome, setNome] = useState(produto.nome);
+  const [preco, setPreco] = useState(produto.preco);
+  const [descricao, setDescricao] = useState(produto.descricao);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const produtoAtualizado = { nome, preco: parseFloat(preco), descricao };
-      const response = await axios.put(`http://localhost:8080/produtos/${produto.id}`, produtoAtualizado);
+      const response = await axios.put(
+        `http://localhost:8080/produtos/${produto.id}`,
+        { nome, preco: parseFloat(preco), descricao }
+      );
       onProdutoAtualizado(response.data);
     } catch (error) {
       console.error("Erro ao atualizar produto:", error);
     }
   };
-
-  if (!produto) return null; // Se não houver produto selecionado, não renderiza
 
   return (
     <form onSubmit={handleSubmit}>
@@ -38,5 +30,22 @@ function ProdutoEdit({ produto, onProdutoAtualizado }) {
         <label>Preço:</label>
         <input
           type="number"
-          step="0.01"
           value={preco}
+          onChange={(e) => setPreco(e.target.value)}
+          required
+        />
+      </div>
+      <div>
+        <label>Descrição:</label>
+        <input
+          value={descricao}
+          onChange={(e) => setDescricao(e.target.value)}
+        />
+      </div>
+      <button type="submit">Atualizar</button>
+      <button type="button" onClick={onCancelar}>Cancelar</button>
+    </form>
+  );
+}
+
+export default ProdutoEdit;
